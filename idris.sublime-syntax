@@ -72,14 +72,19 @@ contexts:
   numbers:
     - match: \b[0-9]+\.[0-9]+([eE][+-]?[0-9]+)?\b
       scope: constant.numeric.float.idris
+      push: character-after-number
     - match: \b0[bB][01]+(_[01]+)*\b
       scope: constant.numeric.integer.binary.idris
+      push: character-after-number
     - match: \b0[xX][0-9a-fA-F]+(_[0-9a-fA-F]+)*\b
       scope: constant.numeric.integer.hexadecimal.idris
+      push: character-after-number
     - match: \b0[oO][0-7]+(_[0-7]+)*\b
       scope: constant.numeric.integer.octal.idris
+      push: character-after-number
     - match: \b[0-9]+(_[0-9]+)*\b
       scope: constant.numeric.integer.idris
+      push: character-after-number
     - match: \b(S|Z)\b
       scope: constant.numeric.idris
 
@@ -135,6 +140,18 @@ contexts:
       scope: constant.character.escape.idris
 
   characters:
+    # Consume an identifier's apostrophes without assigning a literal scope.
+    - match: (?<=\w)\'+
+    - include: character-literal
+
+  character-after-number:
+    - meta_include_prototype: false
+    # A quote immediately after a numeric token can still open a literal.
+    - include: character-literal
+    - match: ''
+      pop: true
+
+  character-literal:
     - match: \'
       scope: punctuation.definition.string.begin.idris
       push:
